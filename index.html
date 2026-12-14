@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>制作纸绣球（小灯笼）· 3D 分步演示</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: #40364f;
+    background: radial-gradient(120% 90% at 50% 0%, #fff8fc 0%, #ffe9f4 28%, #e8f1ff 66%, #dbe9ff 100%);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  #scene { position: fixed; inset: 0; z-index: 0; }
+  canvas { display: block; }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 5;
+    text-align: center; padding: 14px 16px 0; pointer-events: none;
+  }
+  .topbar h1 {
+    margin: 0; font-size: 20px; letter-spacing: 1px; color: #4a3b63;
+    text-shadow: 0 2px 12px rgba(255,255,255,.95);
+  }
+  .topbar .sub { margin: 4px 0 0; font-size: 12px; color: #9186ad; }
+
+  .panel {
+    position: fixed; left: 20px; top: 96px; width: 288px; z-index: 5;
+    background: rgba(255,255,255,.84);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 20px; padding: 15px 18px 13px;
+    box-shadow: 0 14px 34px rgba(150,120,190,.18);
+    transition: .3s;
+  }
+  .panel h2 { margin: 0 0 6px; font-size: 15.5px; color: #5b4a7d; }
+  .panel p  { margin: 0; font-size: 13px; line-height: 1.65; color: #6b6080; }
+
+  .stepbar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 82px; z-index: 5;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px;
+  }
+  .chip {
+    display: flex; align-items: center; gap: 5px;
+    padding: 7px 11px; border-radius: 999px;
+    border: 1.5px solid rgba(180,160,220,.35);
+    background: rgba(255,255,255,.78);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    color: #7a6d95; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: .22s; font-family: inherit;
+    white-space: nowrap;
+  }
+  .chip span {
+    display: grid; place-items: center; width: 17px; height: 17px;
+    border-radius: 50%; background: rgba(180,160,220,.25); font-size: 10px;
+  }
+  .chip.active {
+    background: linear-gradient(135deg,#ff9ec4,#c8a2ff);
+    color: #fff; border-color: transparent;
+    box-shadow: 0 8px 20px rgba(200,140,220,.38);
+  }
+  .chip.active span { background: rgba(255,255,255,.35); }
+  .chip:hover { transform: translateY(-2px); }
+
+  .nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 20px; z-index: 5;
+    display: flex; gap: 12px;
+  }
+  .nav button {
+    padding: 10px 26px; border-radius: 999px; border: none;
+    font-size: 14.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: .2s;
+    background: #fff; color: #6b5a90;
+    box-shadow: 0 8px 22px rgba(150,130,190,.22);
+  }
+  .nav button:hover:not(:disabled) { transform: translateY(-2px); }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav #nextBtn {
+    background: linear-gradient(135deg,#7ec8ff,#a78bfa);
+    color: #fff; box-shadow: 0 10px 26px rgba(140,140,240,.38);
+  }
+
+  .hint {
+    position: fixed; right: 18px; bottom: 22px; z-index: 5;
+    font-size: 11.5px; color: #9b90b5;
+    background: rgba(255,255,255,.72);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    padding: 7px 13px; border-radius: 999px;
+  }
+
+  @media (max-width: 760px) {
+    .topbar h1 { font-size: 17px; }
+    .topbar .sub { font-size: 11px; }
+    .panel {
+      left: 10px; right: 10px; top: auto; bottom: 146px;
+      width: auto; padding: 10px 13px; border-radius: 16px;
+    }
+    .panel h2 { font-size: 14px; margin-bottom: 3px; }
+    .panel p  { font-size: 12px; line-height: 1.52; }
+    .stepbar { bottom: 76px; gap: 5px; }
+    .chip { padding: 5px 8px; font-size: 10.5px; }
+    .chip span { width: 15px; height: 15px; font-size: 9px; }
+    .nav { bottom: 14px; gap: 10px; }
+    .nav button { padding: 9px 20px; font-size: 13.5px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene"></div>
+
+<header class="topbar">
+  <h1>🧶 制作纸绣球（小灯笼）· 3D 演示</h1>
+  <p class="sub">小学三年级劳动课 · 彩纸创意粘贴</p>
+</header>
+
+<div class="panel">
+  <h2 id="panelTitle">准备开始</h2>
+  <p id="panelDesc">正在加载 3D 模型…</p>
+</div>
+
+<div class="stepbar" id="stepbar">
+  <button class="chip" data-step="0"><span>1</span>剪圆</button>
+  <button class="chip" data-step="1"><span>2</span>折三次</button>
+  <button class="chip" data-step="2"><span>3</span>粘花型圆环</button>
+  <button class="chip" data-step="3"><span>4</span>组装绣球</button>
+  <button class="chip" data-step="4"><span>5</span>加提手流苏</button>
+</div>
+
+<div class="nav">
+  <button id="prevBtn">◀ 上一步</button>
+  <button id="nextBtn">下一步 ▶</button>
+</div>
+
+<div class="hint">💡 拖动画面可 360° 旋转 · 滚轮 / 双指缩放</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* =========================================================
+   0. 渲染器 / 场景 / 相机 / 灯光
+   ========================================================= */
+const container = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 500);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 2.0;
+controls.maxDistance = 26;
+controls.autoRotate = false;
+controls.autoRotateSpeed = 0.9;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a4e0, 1.18));
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+keyLight.position.set(5, 8, 6);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xffc6e0, 0.85);
+fillLight.position.set(-6, -3, -5);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xa8d8ff, 0.9);
+rimLight.position.set(-3, 6, -7);
+scene.add(rimLight);
+
+/* =========================================================
+   1. 几何参数
+   ========================================================= */
+const R = 0.58;
+const A_SIDE = R * Math.sqrt(3); // 内切等边三角形边长
+
+/* 正二十面体二面角 ≈ 138.19°
+   相邻面外法线夹角 δ = 180° - dihedral ≈ 41.81°
+   圆边折起角度 = δ/2 ≈ 20.9° 时，相邻两个圆边正好重合，无间隙 */
+const DIHEDRAL = Math.acos(-Math.sqrt(5) / 3);
+const GLUE_ANGLE = (Math.PI - DIHEDRAL) / 2; // ≈ 20.9°
+const FOLD_SHOW = 70 * Math.PI / 180;        // 第二步展示折叠时的角度
+
+/* 内切等边三角形三个顶点（圆在 XY 平面，圆心原点） */
+const unitVerts = [
+  new THREE.Vector3(0, R, 0),
+  new THREE.Vector3(-A_SIDE / 2, -R / 2, 0),
+  new THREE.Vector3( A_SIDE / 2, -R / 2, 0)
+];
+
+/* 三条边数据 */
+const edges = [];
+for (let i = 0; i < 3; i++) {
+  const A = unitVerts[i];
+  const B = unitVerts[(i + 1) % 3];
+  const M = A.clone().add(B).multiplyScalar(0.5);
+  const u = B.clone().sub(A).normalize();
+  const dOut = M.clone().normalize(); // 从圆心指向边的外侧
+  edges.push({ A, B, M, u, dOut });
+}
+
+/* =========================================================
+   2. 弓形网格（圆边）
+   ========================================================= */
+const X_SEGS = 14;
+const V_SEGS = 5;
+
+function updateBowAngle(bow, angle) {
+  const { geo, params, edgeIndex } = bow;
+  const edge = edges[edgeIndex];
+  const pos = geo.attributes.position.array;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+
+  for (let i = 0; i < params.length; i++) {
+    const { x, h, v } = params[i];
+    const hf = h * v;
+    pos[i * 3]     = edge.M.x + x * edge.u.x + hf * edge.dOut.x * cos;
+    pos[i * 3 + 1] = edge.M.y + x * edge.u.y + hf * edge.dOut.y * cos;
+    pos[i * 3 + 2] = hf * sin;
+  }
+  geo.attributes.position.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+function createBow(edgeIndex, xSegs, vSegs) {
+  const count = (xSegs + 1) * (vSegs + 1);
+  const positions = new Float32Array(count * 3);
+  const params = [];
+
+  for (let j = 0; j <= xSegs; j++) {
+    const x = -A_SIDE / 2 + A_SIDE * j / xSegs;
+    const h = Math.sqrt(Math.max(0, R * R - x * x)) - R / 2;
+    for (let k = 0; k <= vSegs; k++) {
+      params.push({ x, h, v: k / vSegs });
+    }
+  }
+
+  const indices = [];
+  for (let j = 0; j < xSegs; j++) {
+    for (let k = 0; k < vSegs; k++) {
+      const v00 = j * (vSegs + 1) + k;
+      const v10 = (j + 1) * (vSegs + 1) + k;
+      const v01 = j * (vSegs + 1) + k + 1;
+      const v11 = (j + 1) * (vSegs + 1) + k + 1;
+      indices.push(v00, v10, v11);
+      indices.push(v00, v11, v01);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+
+  const bow = { geo, params, edgeIndex };
+  updateBowAngle(bow, 0);
+  return bow;
+}
+
+/* =========================================================
+   3. 单元类
+   ========================================================= */
+class Unit {
+  constructor(color, index) {
+    this.group = new THREE.Group();
+
+    const mat = new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.72,
+      metalness: 0.02,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -0.6 - (index % 4) * 0.15,
+      polygonOffsetUnits: -1
+    });
+
+    /* 底面等边三角形 */
+    const triGeo = new THREE.BufferGeometry();
+    triGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+      unitVerts[0].x, unitVerts[0].y, unitVerts[0].z,
+      unitVerts[1].x, unitVerts[1].y, unitVerts[1].z,
+      unitVerts[2].x, unitVerts[2].y, unitVerts[2].z
+    ], 3));
+    triGeo.computeVertexNormals();
+    this.tri = new THREE.Mesh(triGeo, mat);
+    this.group.add(this.tri);
+
+    /* 三条圆边 */
+    this.bows = [];
+    for (let i = 0; i < 3; i++) {
+      const bow = createBow(i, X_SEGS, V_SEGS);
+      const mesh = new THREE.Mesh(bow.geo, mat);
+      this.group.add(mesh);
+      this.bows.push(bow);
+    }
+
+    /* 内切三角形虚线折痕 */
+    this.dashed = [];
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.BufferGeometry().setFromPoints([
+        unitVerts[i], unitVerts[(i + 1) % 3]
+      ]);
+      const m = new THREE.LineBasicMaterial({
+        color: 0x7c6fa8, transparent: true, opacity: 0.9
+      });
+      const line = new THREE.Line(g, m);
+      line.position.z = 0.004;
+      this.group.add(line);
+      this.dashed.push(line);
+    }
+
+    this.bowAngle = [0, 0, 0];
+  }
+
+  setFoldAngle(i, angle) {
+    if (Math.abs(this.bowAngle[i] - angle) < 1e-4) return;
+    this.bowAngle[i] = angle;
+    updateBowAngle(this.bows[i], angle);
+  }
+
+  setAllFold(angle) {
+    this.setFoldAngle(0, angle);
+    this.setFoldAngle(1, angle);
+    this.setFoldAngle(2, angle);
+  }
+
+  setDashedOpacity(op) {
+    this.dashed.forEach(l => {
+      l.material.opacity = op;
+      l.visible = op > 0.01;
+    });
+  }
+}
+
+/* =========================================================
+   4. 创建 20 个单元
+   ========================================================= */
+const PALETTE = [
+  '#ff8fab', '#ffb3c6', '#ffd6a5', '#fdffb6', '#caffbf',
+  '#9bf6ff', '#a0c4ff', '#bdb2ff', '#ffc6ff', '#ffadad'
+];
+
+const COLS = 5, ROWS = 4, SPACING = 1.40;
+
+const units = [];
+for (let i = 0; i < 20; i++) {
+  const unit = new Unit(new THREE.Color(PALETTE[i % PALETTE.length]), i);
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  const pos = new THREE.Vector3(
+    (col - (COLS - 1) / 2) * SPACING,
+    ((ROWS - 1) / 2 - row) * SPACING,
+    0
+  );
+  unit.group.position.copy(pos);
+  unit.basePos = pos.clone();
+  scene.add(unit.group);
+  units.push(unit);
+}
+
+/* =========================================================
+   5. 正二十面体面数据（球体最终位置）
+   ========================================================= */
+const PHI = (1 + Math.sqrt(5)) / 2;
+const poleUp = new THREE.Vector3(0, 1, PHI).normalize();
+const rotToY = new THREE.Quaternion().setFromUnitVectors(poleUp, new THREE.Vector3(0, 1, 0));
+
+const ico = new THREE.IcosahedronGeometry(1, 0);
+const posAttr = ico.attributes.position;
+
+/* 原始边长 & 缩放使面三角形与单元底面全等 */
+const rawA = new THREE.Vector3().fromBufferAttribute(posAttr, 0);
+const rawB = new THREE.Vector3().fromBufferAttribute(posAttr, 1);
+const side0 = rawA.distanceTo(rawB);
+const scaleIco = A_SIDE / side0;
+const R_ICO = scaleIco; // 外接球半径（顶部/底部顶点距离）
+
+/* 单元局部基 */
+const e1Local = unitVerts[0].clone().normalize(); // (0,1,0)
+const e3Local = new THREE.Vector3(0, 0, 1);
+const e2Local = e3Local.clone().cross(e1Local);
+const localBasis = new THREE.Matrix4().makeBasis(e1Local, e2Local, e3Local);
+
+const rawFaces = [];
+
+for (let i = 0; i < posAttr.count; i += 3) {
+  let A = new THREE.Vector3().fromBufferAttribute(posAttr, i);
+  let B = new THREE.Vector3().fromBufferAttribute(posAttr, i + 1);
+  let C = new THREE.Vector3().fromBufferAttribute(posAttr, i + 2);
+
+  const center0 = A.clone().add(B).add(C).multiplyScalar(1 / 3);
+  let ab = B.clone().sub(A);
+  let ac = C.clone().sub(A);
+  let normal0 = ab.clone().cross(ac).normalize();
+
+  /* 确保从外看 A,B,C 逆时针（法线朝外） */
+  if (normal0.dot(center0) < 0) {
+    const tmp = B;
+    B = C;
+    C = tmp;
+    ab = B.clone().sub(A);
+    ac = C.clone().sub(A);
+    normal0 = ab.clone().cross(ac).normalize();
+  }
+
+  /* 旋转使一个顶点朝上 */
+  A.applyQuaternion(rotToY);
+  B.applyQuaternion(rotToY);
+  C.applyQuaternion(rotToY);
+  normal0.applyQuaternion(rotToY);
+
+  /* 缩放 */
+  A.multiplyScalar(scaleIco);
+  B.multiplyScalar(scaleIco);
+  C.multiplyScalar(scaleIco);
+
+  const center = A.clone().add(B).add(C).multiplyScalar(1 / 3);
+  const normal = normal0.clone().normalize();
+
+  /* 计算旋转：单元 V0 方向 -> A 方向，+z -> 面法线 */
+  const E1 = A.clone().sub(center).normalize();
+  const E3 = normal.clone();
+  const E2 = E3.clone().cross(E1);
+  const worldBasis = new THREE.Matrix4().makeBasis(E1, E2, E3);
+
+  const rotMat = worldBasis.clone().multiply(localBasis.clone().transpose());
+  const quat = new THREE.Quaternion().setFromRotationMatrix(rotMat);
+
+  rawFaces.push({ center, normal, quat });
+}
+
+/* 按高度分成 上5 / 中10 / 下5 */
+const sortedByY = [...rawFaces].sort((a, b) => b.center.y - a.center.y);
+const topFaces = sortedByY.slice(0, 5);
+const bottomFaces = sortedByY.slice(15, 20);
+const middleFaces = sortedByY.slice(5, 15);
+
+const middleSorted = [...middleFaces].sort((a, b) => {
+  const aa = Math.atan2(a.center.z, a.center.x);
+  const bb = Math.atan2(b.center.z, b.center.x);
+  return aa - bb;
+});
+
+const finalTargets = new Array(20);
+topFaces.forEach((f, i) => finalTargets[i] = f);
+middleSorted.forEach((f, i) => finalTargets[5 + i] = f);
+bottomFaces.forEach((f, i) => finalTargets[15 + i] = f);
+
+/* =========================================================
+   6. 第三步：上下花型整体平移分开，中间圆环不动
+   ========================================================= */
+const D_SEP = 1.60;
+
+const groupTargets = finalTargets.map((f, i) => {
+  const offY = i < 5 ? D_SEP : (i >= 15 ? -D_SEP : 0);
+  return {
+    pos: f.center.clone().add(new THREE.Vector3(0, offY, 0)),
+    quat: f.quat.clone()
+  };
+});
+
+/* =========================================================
+   7. 第五步：红色提手 + 中国结流苏（全部连在一起）
+   ========================================================= */
+const lanternGroup = new THREE.Group();
+lanternGroup.visible = false;
+scene.add(lanternGroup);
+
+const redMat = new THREE.MeshStandardMaterial({
+  color: 0xd92b3a, roughness: 0.48, metalness: 0.12
+});
+const goldMat = new THREE.MeshStandardMaterial({
+  color: 0xf5b83d, roughness: 0.38, metalness: 0.35
+});
+
+function cylinderBetween(p1, p2, r, mat) {
+  const dir = p2.clone().sub(p1);
+  const len = dir.length();
+  const geo = new THREE.CylinderGeometry(r, r, len, 8);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return mesh;
+}
+
+/* ---------- 提手：一竖一横 ---------- */
+const handleGroup = new THREE.Group();
+lanternGroup.add(handleGroup);
+
+const topY = R_ICO;
+const rodBottom = topY - 0.10;   // 稍微插入球顶，确保连接
+const rodTop = topY + 0.40;
+
+/* 竖杆 */
+handleGroup.add(cylinderBetween(
+  new THREE.Vector3(0, rodBottom, 0),
+  new THREE.Vector3(0, rodTop, 0),
+  0.030, redMat
+));
+
+/* 横杆（灯笼提手） */
+const barLen = 0.72;
+const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, barLen, 12), redMat);
+bar.rotation.z = Math.PI / 2;
+bar.position.y = rodTop;
+handleGroup.add(bar);
+
+/* 横杆两端金珠 */
+[-barLen / 2, barLen / 2].forEach(x => {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), goldMat);
+  s.position.set(x, rodTop, 0);
+  handleGroup.add(s);
+});
+
+/* 竖杆与横杆交点金珠 */
+const topJoint = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), goldMat);
+topJoint.position.set(0, rodTop, 0);
+handleGroup.add(topJoint);
+
+/* 竖杆底部与绣球连接处金珠 */
+const baseJoint = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 14), goldMat);
+baseJoint.position.set(0, topY - 0.02, 0);
+handleGroup.add(baseJoint);
+
+/* ---------- 流苏：从底部顶点连下来 ---------- */
+const tasselGroup = new THREE.Group();
+tasselGroup.position.set(0, -R_ICO, 0);
+lanternGroup.add(tasselGroup);
+
+/* 竖线：从球底插入向下 */
+tasselGroup.add(cylinderBetween(
+  new THREE.Vector3(0, 0.10, 0),
+  new THREE.Vector3(0, -0.22, 0),
+  0.026, redMat
+));
+
+/* 连接金珠 */
+const knotBead = new THREE.Mesh(new THREE.SphereGeometry(0.060, 14, 14), goldMat);
+knotBead.position.set(0, -0.26, 0);
+tasselGroup.add(knotBead);
+
+/* 中国结菱形环 */
+const knotRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.115, 0.026, 10, 4),
+  redMat
+);
+knotRing.position.set(0, -0.37, 0);
+knotRing.rotation.z = Math.PI / 4;
+tasselGroup.add(knotRing);
+
+/* 流苏顶部金箍 */
+const tasselCap = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.065, 0.070, 0.075, 14),
+  goldMat
+);
+tasselCap.position.set(0, -0.50, 0);
+tasselGroup.add(tasselCap);
+
+/* 金箍下方汇合小金珠 */
+const tasselBead = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), goldMat);
+tasselBead.position.set(0, -0.55, 0);
+tasselGroup.add(tasselBead);
+
+/* 流苏须：12根，顶端全部聚在金箍下方，向下微微散开 */
+const STRAND_COUNT = 12;
+const strandTopY = -0.55;
+const strandBottomY = -1.10;
+const topRadius = 0.035;
+const bottomRadius = 0.135;
+
+for (let i = 0; i < STRAND_COUNT; i++) {
+  const ang = i * Math.PI * 2 / STRAND_COUNT;
+  const p1 = new THREE.Vector3(
+    Math.cos(ang) * topRadius,
+    strandTopY,
+    Math.sin(ang) * topRadius
+  );
+  const p2 = new THREE.Vector3(
+    Math.cos(ang) * bottomRadius,
+    strandBottomY + (i % 3) * 0.015,
+    Math.sin(ang) * bottomRadius
+  );
+  const mat = (i % 2 === 0) ? redMat : goldMat;
+  tasselGroup.add(cylinderBetween(p1, p2, 0.011, mat));
+}
+
+/* =========================================================
+   8. 步骤说明（5 步）
+   ========================================================= */
+const STEPS = [
+  {
+    title: '1. 剪 · 画圆并裁剪',
+    desc: '用铅笔在彩色卡纸上画出 20 个大小相同的圆形，用剪刀沿轮廓剪下来。每个圆里画出内切等边三角形（虚线），作为折痕。'
+  },
+  {
+    title: '2. 折 · 沿内切等边三角形折三次',
+    desc: '沿着圆内的等边三角形折三次，把三条圆边依次折起来。折好后底部是等边三角形，边上保留圆圆的边，不是尖三角锥哦。'
+  },
+  {
+    title: '3. 粘 · 两个花型 + 一个圆环',
+    desc: '5 个围成花型（共 2 个：上面的圆边朝上，下面的圆边朝下）；10 个上下交替并排连成一圈圆环。圆边对圆边粘在一起，中间没有空隙。'
+  },
+  {
+    title: '4. 组装 · 中间不动，上下合拢',
+    desc: '已经粘好的三个半成品位置不变，中间圆环保持不动，上花型和下花型慢慢向中间靠拢，圆边对齐粘牢，就组成完整的绣球啦！'
+  },
+  {
+    title: '5. 装饰 · 提手和中国结流苏',
+    desc: '在绣球顶部粘一个红色提手（一竖一横），底部粘上中国结和流苏，全部连接牢固，一个像小灯笼一样的纸绣球就完成了！'
+  }
+];
+
+let step = -1;
+let prevStep = -1;
+let stepTime = 0;
+
+const camState = { dist: 9, animating: false };
+const Q_IDENTITY = new THREE.Quaternion();
+
+/* =========================================================
+   9. 切换步骤
+   ========================================================= */
+function gotoStep(s) {
+  s = Math.max(0, Math.min(4, s));
+  if (s === step) return;
+
+  prevStep = step;
+  step = s;
+  stepTime = 0;
+
+  if (s <= 1) {
+    /* 步骤 1 / 2 起始：全部平铺，虚线可见 */
+    units.forEach(u => {
+      u.group.position.copy(u.basePos);
+      u.group.quaternion.identity();
+      u.group.scale.setScalar(1);
+      u.setAllFold(0);
+      u.setDashedOpacity(0.9);
+    });
+  } else if (s === 2) {
+    /* 步骤 3 起始：已折好（展示角度），在网格位置，准备飞向花型圆环 */
+    units.forEach(u => {
+      u.group.position.copy(u.basePos);
+      u.group.quaternion.identity();
+      u.group.scale.setScalar(1);
+      u.setAllFold(FOLD_SHOW);
+      u.setDashedOpacity(0);
+    });
+  } else if (s === 3) {
+    /* 步骤 4 起始：三个半成品已粘好，位置固定 */
+    units.forEach((u, i) => {
+      u.group.position.copy(groupTargets[i].pos);
+      u.group.quaternion.copy(groupTargets[i].quat);
+      u.group.scale.setScalar(1);
+      u.setAllFold(GLUE_ANGLE);
+      u.setDashedOpacity(0);
+    });
+  } else if (s === 4) {
+    /* 步骤 5 起始：绣球已完整合拢 */
+    units.forEach((u, i) => {
+      u.group.position.copy(finalTargets[i].center);
+      u.group.quaternion.copy(finalTargets[i].quat);
+      u.group.scale.setScalar(1);
+      u.setAllFold(GLUE_ANGLE);
+      u.setDashedOpacity(0);
+    });
+  }
+
+  /* 灯笼显示与初始偏移 */
+  lanternGroup.visible = (s === 4);
+  if (s === 4) {
+    handleGroup.position.y = 0.80;
+    tasselGroup.position.y = -R_ICO - 0.80;
+    tasselGroup.rotation.z = 0;
+  }
+
+  /* 镜头与自动旋转 */
+  if (s === 4) {
+    camState.dist = 6.6;
+    controls.autoRotate = true;
+  } else if (s === 3) {
+    camState.dist = 5.2;
+    controls.autoRotate = true;
+  } else if (s === 2) {
+    camState.dist = 10.2;
+    controls.autoRotate = false;
+  } else {
+    camState.dist = 9.0;
+    controls.autoRotate = false;
+  }
+  camState.animating = true;
+
+  updateUI();
+}
+
+/* =========================================================
+   10. UI
+   ========================================================= */
+const panelTitle = document.getElementById('panelTitle');
+const panelDesc  = document.getElementById('panelDesc');
+const chips      = [...document.querySelectorAll('.chip')];
+const prevBtn    = document.getElementById('prevBtn');
+const nextBtn    = document.getElementById('nextBtn');
+
+function updateUI() {
+  panelTitle.textContent = STEPS[step].title;
+  panelDesc.textContent  = STEPS[step].desc;
+  chips.forEach((c, i) => c.classList.toggle('active', i === step));
+  prevBtn.disabled = (step === 0);
+  nextBtn.innerHTML = (step === 4) ? '🔄 再看一遍' : '下一步 ▶';
+}
+
+chips.forEach(c => c.addEventListener('click', () => gotoStep(Number(c.dataset.step))));
+prevBtn.addEventListener('click', () => gotoStep(step - 1));
+nextBtn.addEventListener('click', () => {
+  if (step === 4) gotoStep(0);
+  else gotoStep(step + 1);
+});
+
+controls.addEventListener('start', () => { camState.animating = false; });
+
+/* =========================================================
+   11. 动画循环
+   ========================================================= */
+const clock = new THREE.Clock();
+const tmpVec = new THREE.Vector3();
+const tmpQuat = new THREE.Quaternion();
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+  stepTime += dt;
+
+  const k = 1 - Math.exp(-dt * 5.2);
+
+  /* ---------- 第 2 步：折三次动画（从0折到FOLD_SHOW） ---------- */
+  if (step === 1) {
+    const FOLD_DUR = 0.72;
+    const GAP = 0.14;
+    const STAGGER = 0.024;
+
+    units.forEach((u, ui) => {
+      const delay = ui * STAGGER;
+      for (let e = 0; e < 3; e++) {
+        const t0 = delay + e * (FOLD_DUR + GAP);
+        const t = THREE.MathUtils.clamp((stepTime - t0) / FOLD_DUR, 0, 1);
+        u.setFoldAngle(e, easeOutCubic(t) * FOLD_SHOW);
+      }
+      const op = THREE.MathUtils.clamp(1 - stepTime / 0.45, 0, 0.9);
+      u.setDashedOpacity(op);
+    });
+  }
+
+  /* ---------- 第 3 步：飞向花型和圆环，同时把角度压到贴合角度 ---------- */
+  if (step === 2) {
+    const STAGGER = 0.025;
+    const FLY_DUR = 1.25;
+
+    units.forEach((u, i) => {
+      const delay = i * STAGGER;
+      const t = THREE.MathUtils.clamp((stepTime - delay) / FLY_DUR, 0, 1);
+      const ease = easeOutCubic(t);
+
+      const tgt = groupTargets[i];
+      tmpVec.lerpVectors(u.basePos, tgt.pos, ease);
+      u.group.position.copy(tmpVec);
+
+      tmpQuat.copy(tgt.quat);
+      u.group.quaternion.slerpQuaternions(Q_IDENTITY, tmpQuat, ease);
+
+      /* 折叠角度从 FOLD_SHOW 压到 GLUE_ANGLE，使相邻圆边重合无间隙 */
+      const angle = FOLD_SHOW + (GLUE_ANGLE - FOLD_SHOW) * ease;
+      u.setAllFold(angle);
+    });
+  }
+
+  /* ---------- 第 4 步：中间不动，上下两组沿 Y 向中间合拢 ---------- */
+  if (step === 3) {
+    const t = THREE.MathUtils.clamp(stepTime / 1.25, 0, 1);
+    const ease = easeOutCubic(t);
+
+    units.forEach((u, i) => {
+      if (i < 5 || i >= 15) {
+        /* 上、下花型：从 groupTargets 平移到 finalTargets（只改位置，不改旋转） */
+        tmpVec.lerpVectors(groupTargets[i].pos, finalTargets[i].center, ease);
+        u.group.position.copy(tmpVec);
+      }
+      /* 中间 10 个：完全不动 */
+    });
+  }
+
+  /* ---------- 第 5 步：灯笼提手和流苏到位，流苏轻摆 ---------- */
+  if (step === 4) {
+    const t = THREE.MathUtils.clamp(stepTime / 0.9, 0, 1);
+    const ease = easeOutCubic(t);
+
+    handleGroup.position.y = (1 - ease) * 0.80;
+    tasselGroup.position.y = -R_ICO - (1 - ease) * 0.80;
+    tasselGroup.rotation.z = Math.sin(stepTime * 2.3) * 0.05 * ease;
+  }
+
+  controls.update();
+
+  /* 镜头平滑推拉 */
+  if (camState.animating) {
+    const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
+    const cur = dir.length();
+    const next = THREE.MathUtils.damp(cur, camState.dist, 4, dt);
+    dir.setLength(next);
+    camera.position.copy(controls.target).add(dir);
+    if (Math.abs(next - camState.dist) < 0.015) camState.animating = false;
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* =========================================================
+   12. 自适应
+   ========================================================= */
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+
+  if (!camState.animating) {
+    const base = (step === 4) ? 6.6 : (step === 3 ? 5.2 : (step === 2 ? 10.2 : 9.0));
+    camState.dist = w / h < 0.85 ? base * 1.22 : base;
+    camState.animating = true;
+  }
+}
+window.addEventListener('resize', onResize);
+
+/* =========================================================
+   13. 启动
+   ========================================================= */
+camera.position.set(0, 1.0, 9.0);
+controls.target.set(0, 0, 0);
+onResize();
+
+gotoStep(0);
+animate();
+</script>
+</body>
+</html>
